@@ -1,6 +1,6 @@
 {
-  "name": "Лапки-ловилки",
-  "short_name": "Лапки-ловилки",
+  "name": "игра ульяны",
+  "short_name": "игра ульяны",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#fff9ee",

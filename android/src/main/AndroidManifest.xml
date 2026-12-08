@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <application android:label="Лапки-ловилки" android:icon="@drawable/cat"
+    <application android:label="игра ульяны" android:icon="@drawable/cat"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
         <activity android:name=".GameActivity" android:exported="true">
             <intent-filter>
