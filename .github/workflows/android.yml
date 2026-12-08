@@ -8,7 +8,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     defaults:
       run:
         working-directory: android
@@ -18,11 +18,9 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: android-actions/setup-android@v3
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
       - run: gradle assembleDebug
       - run: cp build/outputs/apk/debug/*-debug.apk lapki.apk
       - uses: actions/upload-artifact@v4
@@ -30,3 +28,4 @@ jobs:
           name: lapki-android
           path: android/lapki.apk
           if-no-files-found: error
+
