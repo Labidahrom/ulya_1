@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Лапки-ловилки</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font: bold 18px system-ui;color:#312744;background:#ece7f4}main{margin:auto;max-width:520px;height:100dvh;display:flex;flex-direction:column;background:#fff9ee}header,footer{padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px}h1{font-size:22px;margin:0}#field{position:relative;flex:1;overflow:hidden;touch-action:none;background:radial-gradient(ellipse at 14% 29%,white 0 5%,transparent 5.5%),radial-gradient(ellipse at 78% 17%,#fff9 0 7%,transparent 7.5%),linear-gradient(#9edcd7,#e4f4d1 85%,#a9d89a 85%)}#pet,#drop{position:absolute;transform:translateX(-50%);user-select:none}#pet{bottom:6%;font-size:48px;line-height:1}#hat{position:absolute;font-size:23px;left:50%;top:30%;transform:translateX(-50%)}#drop{background:#fff7ce;border:3px solid #625175;border-radius:16px;min-width:46px;text-align:center;font-size:28px}#panel{position:absolute;inset:0;display:grid;place-content:center;padding:18px;background:#d6ede855}article{background:#fff9ee;border:3px solid #52415f;border-radius:24px;padding:22px;text-align:center;box-shadow:0 6px #52415f}h2{margin:0}button,select{font:inherit;color:inherit;border:2px solid #52415f;border-radius:12px;padding:7px;background:white}button{padding:10px 30px;background:#ffd475;cursor:pointer}footer{flex-wrap:wrap;font-size:15px}[hidden]{display:none!important}
+</style>
+<main><header><h1>Лапки-ловилки</h1><span id="score"></span></header><section id="field"><div id="drop" hidden></div><div id="pet"><span id="face"></span><span id="hat"></span></div><div id="panel"><article><h2 id="title">Лапки-ловилки</h2><p id="note">Води котиком пальцем. Лови все цифры и буквы!</p><button id="go">Играть</button></article></div></section><footer><strong id="word"></strong><label>Зверь <select id="animal"></select></label><label>Наряд <select id="wear"></select></label></footer></main>
+<script>
+const el=id=>document.getElementById(id);
+const prizes=[['ЛИСА','🦊'],['ОЧКИ','🕶️'],['ЕДИНОРОГ','🦄'],['БАНТ','🎀'],['ПАНДА','🐼']];
+let level=0,pet='🐱',hat='';
+try{const s=JSON.parse(localStorage.lapki);if(Number.isSafeInteger(s.level)&&s.level>=0){level=s.level;pet=s.pet;hat=s.hat}}catch{}
+function save(){try{localStorage.lapki=JSON.stringify({level,pet,hat})}catch{}}
+function menu(id,values,chosen){el(id).replaceChildren(...values.map(([label,value])=>new Option(label,value)));el(id).value=chosen;if(el(id).selectedIndex<0)el(id).selectedIndex=0;return el(id).value}
+function wardrobe(){const unlocked=prizes.slice(0,level);
+pet=menu('animal',[['Кот','🐱'],...unlocked.filter(([w])=>!['ОЧКИ','БАНТ'].includes(w))],pet);
+hat=menu('wear',[['Без',''],...unlocked.filter(([w])=>['ОЧКИ','БАНТ'].includes(w))],hat);
+el('face').textContent=pet;el('hat').textContent=hat;el('hat').style.top=hat==='🎀'?'-15%':'30%'}
+el('animal').onchange=()=>{pet=el('animal').value;wardrobe();save()};el('wear').onchange=()=>{hat=el('wear').value;wardrobe();save()};
+let x=.5,y=0,target=.5,active=false,points=0,index=0,letters=0,last=0,goal='';
+const field=el('field'),drop=el('drop');
+function move(v){x=Math.max(.06,Math.min(.94,v));el('pet').style.left=x*100+'%'}
+function pointer(e){if(active)move((e.clientX-field.getBoundingClientRect().left)/field.clientWidth)}
+field.onpointerdown=e=>{if(active){field.setPointerCapture(e.pointerId);pointer(e)}};field.onpointermove=e=>{if(e.buttons)pointer(e)};
+onkeydown=e=>{if(active&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();move(x+(e.key==='ArrowLeft'?-.055:.055))}};
+function status(){el('score').textContent='★ '+points;el('word').textContent=goal.slice(0,letters)+'·'.repeat(goal.length-letters)}
+function spawn(){target=.09+Math.random()*.82;y=0;drop.textContent=index%2?goal[letters]:['67','2','5','9'][Math.floor(Math.random()*4)];drop.style.left=target*100+'%';drop.style.top='0px'}
+function end(win){active=false;drop.hidden=true;
+el('title').textContent=win?goal+'!':'Упало!';
+el('note').textContent=win&&level<prizes.length?'Твоя награда '+prizes[level][1]:win?'Слово собрано!':'Попробуем ещё раз?';
+if(win){level++;wardrobe();save()}el('go').textContent=win?'Дальше':'Ещё раз';el('panel').hidden=false}
+function frame(t){if(!active)return;const dt=Math.min(.05,(t-last)/1000);last=t;
+y+=dt*field.clientHeight*(.24+Math.min(level,8)*.014);drop.style.top=y+'px';
+const a=drop.getBoundingClientRect(),b=el('pet').getBoundingClientRect();
+if(a.bottom>=b.top&&a.top<b.bottom&&a.right>b.left&&a.left<b.right){points+=drop.textContent==='67'?2:1;if(index%2)letters++;index++;status();if(letters===goal.length){end(true);return}spawn()}
+else if(y>=field.clientHeight){end(false);return}requestAnimationFrame(frame)}
+el('go').onclick=()=>{goal=prizes[level%prizes.length][0];points=index=letters=0;status();move(.5);spawn();el('panel').hidden=true;drop.hidden=false;active=true;last=performance.now();requestAnimationFrame(frame)};
+wardrobe();move(.5);status();
+</script></html>
