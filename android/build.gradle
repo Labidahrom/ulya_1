@@ -1,0 +1,27 @@
+plugins {
+    id 'com.android.application' version '8.7.3'
+}
+
+android {
+    namespace 'games.lapki.catchgame'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'games.lapki.catchgame'
+        minSdk 23
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+    sourceSets.main.assets.srcDir layout.buildDirectory.dir('gameAssets')
+    sourceSets.main.res.srcDir layout.buildDirectory.dir('gameRes')
+}
+
+def copyGame = tasks.register('copyGame', Sync) {
+    from('..') { include 'index.html', 'cat-192.png', 'cat-512.png', 'app.webmanifest' }
+    into layout.buildDirectory.dir('gameAssets')
+}
+def copyIcon = tasks.register('copyIcon', Sync) {
+    from('../cat-192.png') { rename { 'cat.png' } }
+    into layout.buildDirectory.dir('gameRes/drawable-nodpi')
+}
+tasks.named('preBuild') { dependsOn copyGame, copyIcon }
